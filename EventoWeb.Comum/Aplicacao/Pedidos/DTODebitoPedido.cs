@@ -9,5 +9,6 @@ namespace EventoWeb.Comum.Aplicacao.Pedidos
         public required EnumStatusTransacao Status { get; set; }
         public string? ImagemQRCodePixBase64 { get; set; }
         public string? PixCopiaECola { get; set; }
+        public string? LinkPagamento { get; set; }
     }
 }

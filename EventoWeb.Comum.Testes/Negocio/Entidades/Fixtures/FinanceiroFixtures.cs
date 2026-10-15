@@ -92,7 +92,8 @@ namespace EventoWeb.Comum.Testes.Negocio.Fixtures
             ContaBancaria? contaBancaria = null,
             string tokenAcesso = "token_teste_123",
             EnumIntegracaoExterna integracaoExterna = EnumIntegracaoExterna.Asaas,
-            Evento? evento = null)
+            Evento? evento = null,
+            EnumAmbienteIntegracao ambiente = EnumAmbienteIntegracao.Producao)
         {
             evento ??= CriarEventoValido();
             contaBancaria ??= CriarContaBancariaValida(evento: evento);
@@ -101,7 +102,8 @@ namespace EventoWeb.Comum.Testes.Negocio.Fixtures
                 evento,
                 contaBancaria,
                 new String1000(tokenAcesso),
-                integracaoExterna
+                integracaoExterna,
+                ambiente
             );
         }
 

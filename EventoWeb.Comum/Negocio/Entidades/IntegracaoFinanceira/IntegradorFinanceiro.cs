@@ -9,12 +9,14 @@ namespace EventoWeb.Comum.Negocio.Entidades.IntegracaoFinanceira
         private ContaBancaria m_ContaBancaria;
         private String1000 m_TokenAcesso;
 
-        public IntegradorFinanceiro(Evento evento, ContaBancaria contaBancaria, String1000 tokenAcesso, EnumIntegracaoExterna integracaoExterna)
+        public IntegradorFinanceiro(Evento evento, ContaBancaria contaBancaria, String1000 tokenAcesso, EnumIntegracaoExterna integracaoExterna,
+            EnumAmbienteIntegracao ambiente = EnumAmbienteIntegracao.Producao)
         {
             Evento = evento ?? throw new ArgumentNullException(nameof(evento));
             ContaBancaria = contaBancaria ?? throw new ArgumentNullException(nameof(contaBancaria));
             TokenAcesso = tokenAcesso ?? throw new ArgumentNullException(nameof(tokenAcesso));
             IntegracaoExterna = integracaoExterna;
+            Ambiente = ambiente;
         }
 
         protected IntegradorFinanceiro() { }
@@ -40,5 +42,7 @@ namespace EventoWeb.Comum.Negocio.Entidades.IntegracaoFinanceira
         }
 
         public virtual EnumIntegracaoExterna IntegracaoExterna { get; set; }
+
+        public virtual EnumAmbienteIntegracao Ambiente { get; set; }
     }
 }

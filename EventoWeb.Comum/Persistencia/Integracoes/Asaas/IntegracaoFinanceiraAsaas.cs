@@ -1,5 +1,6 @@
 ﻿using AsaasClient;
 using AsaasClient.Core;
+using AsaasClient.Models.Common;
 using AsaasClient.Models.Common.Enums;
 using AsaasClient.Models.Customer;
 using AsaasClient.Models.Payment;
@@ -14,7 +15,7 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
     public class IntegracaoFinanceiraAsaas : IIntegracaoExterna
     {
         private readonly string _appName = "EventoWeb4";
-        private readonly AsaasEnvironment _environment = AsaasEnvironment.PRODUCTION;
+        private readonly TimeSpan _timeOut = TimeSpan.FromSeconds(60);
 
         public async Task<DadosRetornoIntegracaoExterna?> ConsultarCobranca(IntegradorFinanceiro integrador, string identificador)
         {
@@ -28,11 +29,7 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
             var retorno = new DadosRetornoIntegracaoExterna
             {
                 IdTransacao = payment.Id,
-                Status = payment.Status switch { 
-                    PaymentStatus.RECEIVED => EnumStatusTransacao.Recebida,
-                    PaymentStatus.OVERDUE => EnumStatusTransacao.Cancelada,
-                    _ => EnumStatusTransacao.Pendente
-                },
+                Status = MapearStatus(payment.Status),
                 TipoTransacao = payment.BillingType switch { 
                     BillingType.PIX => EnumTipoPagamento.PIX,
                     BillingType.CREDIT_CARD => EnumTipoPagamento.CartaoCredito,
@@ -55,7 +52,7 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
             return retorno;
         }
 
-        public async Task<DadosRetornoIntegracaoExterna> CriarCobranca(IntegracaoFinanceiraPorFormaPag integrador, Pedido pedido, int? numeroParcelas)
+        public async Task<DadosRetornoIntegracaoExterna> CriarCobranca(IntegracaoFinanceiraPorFormaPag integrador, Pedido pedido, int? numeroParcelas, DadosCartaoCredito? dadosCartao = null)
         {
             var asaasApi = CriarAsaasApi(integrador.Integrador);
             var customer = await ObterOuCriarCliente(asaasApi, pedido.Pagador.CPF.Numero, pedido.Pagador.Nome.Valor);
@@ -64,8 +61,8 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
                 customer.Id,
                 pedido.Valor.Valor,
                 integrador.FormaPagamento.Tipo,
-                integrador.FormaPagamento.Parcelas?.Minimo ?? 1,
                 numeroParcelas,
+                dadosCartao,
                 $"Pagamento inscrições {pedido.Evento.Nome.Valor}. Pedido: {pedido.Id}"
             );
 
@@ -76,7 +73,7 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
             return await ProcessarRespostaCobranca(asaasApi, paymentResponse.Data, integrador.FormaPagamento.Tipo);
         }
 
-        public async Task<DadosRetornoIntegracaoExterna> CriarCobrancaPorConta(IntegracaoFinanceiraPorFormaPag integrador, Conta conta, decimal valor, EnumTipoPagamento tipoPagamento, int? numeroParcelas)
+        public async Task<DadosRetornoIntegracaoExterna> CriarCobrancaPorConta(IntegracaoFinanceiraPorFormaPag integrador, Conta conta, decimal valor, EnumTipoPagamento tipoPagamento, int? numeroParcelas, DadosCartaoCredito? dadosCartao = null)
         {
             var asaasApi = CriarAsaasApi(integrador.Integrador);
             var customer = await ObterOuCriarCliente(asaasApi, conta.Pessoa.CPF.Numero, conta.Pessoa.Nome.Valor);
@@ -85,8 +82,8 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
                 customer.Id,
                 valor,
                 tipoPagamento,
-                integrador.FormaPagamento.Parcelas?.Minimo ?? 1,
                 numeroParcelas,
+                dadosCartao,
                 $"Pagamento - Conta ID: {conta.Id} - Evento: {conta.Evento.Nome.Valor}"
             );
 
@@ -102,7 +99,27 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
         /// </summary>
         private AsaasApi CriarAsaasApi(IntegradorFinanceiro integrador)
         {
-            return new AsaasApi(new(integrador.TokenAcesso.Valor, _appName, _environment));
+            var ambiente = integrador.Ambiente switch
+            {
+                EnumAmbienteIntegracao.Teste => AsaasEnvironment.SANDBOX,
+                _ => AsaasEnvironment.PRODUCTION
+            };
+
+            return new AsaasApi(new(integrador.TokenAcesso.Valor, _appName, ambiente) { TimeOut = _timeOut });
+        }
+
+        /// <summary>
+        /// Converte o status da cobrança no Asaas para o status interno.
+        /// Cartão aprovado retorna CONFIRMED (o RECEIVED só ocorre na liquidação).
+        /// </summary>
+        private static EnumStatusTransacao MapearStatus(PaymentStatus status)
+        {
+            return status switch
+            {
+                PaymentStatus.RECEIVED or PaymentStatus.CONFIRMED or PaymentStatus.RECEIVED_IN_CASH => EnumStatusTransacao.Recebida,
+                PaymentStatus.OVERDUE or PaymentStatus.REFUNDED => EnumStatusTransacao.Cancelada,
+                _ => EnumStatusTransacao.Pendente
+            };
         }
 
         /// <summary>
@@ -135,8 +152,8 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
             string customerId,
             decimal valor,
             EnumTipoPagamento tipoPagamento,
-            int nrParcelasMinima,
             int? numeroParcelas,
+            DadosCartaoCredito? dadosCartao,
             string descricao)
         {
             var paymentRequest = new CreatePaymentRequest
@@ -154,10 +171,35 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
                     break;
                 case EnumTipoPagamento.CartaoCredito:
                     paymentRequest.BillingType = BillingType.CREDIT_CARD;
-                    if (nrParcelasMinima > 1)
+                    if ((numeroParcelas ?? 1) > 1)
                     {
                         paymentRequest.InstallmentCount = numeroParcelas;
                         paymentRequest.TotalValue = valor;
+                    }
+
+                    if (dadosCartao != null)
+                    {
+                        paymentRequest.DueDate = DateTime.Today;
+                        paymentRequest.CreditCard = new CreditCardRequest
+                        {
+                            HolderName = dadosCartao.NomeImpressoCartao,
+                            Number = dadosCartao.NumeroCartao,
+                            ExpiryMonth = dadosCartao.MesExpiracao,
+                            ExpiryYear = dadosCartao.AnoExpiracao,
+                            Ccv = dadosCartao.CodigoSeguranca
+                        };
+                        paymentRequest.CreditCardHolderInfo = new CreditCardHolderInfoRequest
+                        {
+                            Name = dadosCartao.NomeTitular,
+                            Email = dadosCartao.EmailTitular,
+                            CpfCnpj = dadosCartao.CpfOuCnpjTitular,
+                            PostalCode = dadosCartao.CepTitular,
+                            AddressNumber = dadosCartao.NumeroEnderecoTitular,
+                            AddressComplement = dadosCartao.ComplementoEnderecoTitular,
+                            Phone = dadosCartao.TelefoneTitular,
+                            MobilePhone = dadosCartao.TelefoneTitular
+                        };
+                        paymentRequest.RemoteIp = dadosCartao.IpRemoto;
                     }
                     break;
                 default:
@@ -178,7 +220,7 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
             var retorno = new DadosRetornoIntegracaoExterna
             {
                 IdTransacao = payment.Id,
-                Status = EnumStatusTransacao.Pendente,
+                Status = MapearStatus(payment.Status),
                 TipoTransacao = tipoPagamento,
                 Valor = payment.Value
             };
@@ -189,7 +231,8 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
                     await AdicionarDadosPix(asaasApi, payment.Id, retorno);
                     break;
                 case EnumTipoPagamento.CartaoCredito:
-                    retorno.LinkPagamento = payment.InvoiceUrl;
+                    if (retorno.Status != EnumStatusTransacao.Recebida)
+                        retorno.LinkPagamento = payment.InvoiceUrl;
                     break;
             }
 

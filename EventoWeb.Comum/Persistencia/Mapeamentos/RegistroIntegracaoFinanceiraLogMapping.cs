@@ -58,7 +58,7 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
                 c.Access(Accessor.Property);
                 c.Property(o => o.Valor, m => {
                     m.Access(Accessor.NoSetter);
-                    m.NotNullable(true);
+                    m.NotNullable(false);
                     m.Column("dados");
                     m.Length(4000);
                 });

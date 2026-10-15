@@ -51,7 +51,7 @@ public class AppPedidoInclusao : AppBase
         m_EnvioNotificacao = envioNotificacao;
     }
 
-    public DTOResultadoPedido Incluir(DTOPedidoInclusao dtoPedido)
+    public DTOResultadoPedido Incluir(DTOPedidoInclusao dtoPedido, string? ipRemoto)
     {
         DTOResultadoPedido? resultado = null;
         ExecutarSeguramente(() =>
@@ -67,6 +67,14 @@ public class AppPedidoInclusao : AppBase
                 forma = dtoPedido.IdFormaPagamento.HasValue
                     ? m_FormasPagamento.Obter(dtoPedido.IdFormaPagamento.Value)
                     : throw new Exception("Forma de pagamento deve ser informada para pedidos do tipo débito.");
+            }
+
+            DadosCartaoCredito? dadosCartao = null;
+            if (forma?.Tipo == EnumTipoPagamento.CartaoCredito)
+            {
+                dadosCartao = ConverterDadosCartao(
+                    dtoPedido.DadosCartao ?? throw new Exception("Dados do cartão de crédito devem ser informados para pagamento com cartão."),
+                    ipRemoto ?? throw new Exception("Não foi possível identificar o IP do pagador."));
             }
             
             var inscricoes = dtoPedido.IdsInscricoes.Select(id =>
@@ -92,7 +100,7 @@ public class AppPedidoInclusao : AppBase
                 new SrvNotificacaoInscricao(m_ModelosNotificacao, m_Mensagens, m_EnvioNotificacao),
                 new SrvNotificacaoPedidoRealizado(m_ModelosNotificacao, m_Mensagens, m_EnvioNotificacao)
             );
-            var resultadoIntegracao = servicoPedido.Incluir(pedido, dtoPedido.NumeroParcelas);
+            var resultadoIntegracao = servicoPedido.Incluir(pedido, dtoPedido.NumeroParcelas, dadosCartao);
 
             resultado = new DTOResultadoPedido
             {
@@ -110,13 +118,41 @@ public class AppPedidoInclusao : AppBase
                     TipoTransacao = resultadoIntegracao.TipoTransacao,
                     Status = resultadoIntegracao.Status,
                     ImagemQRCodePixBase64 = resultadoIntegracao.ImagemQRCodePixBase64,
-                    PixCopiaECola = resultadoIntegracao.PixCopiaECola
+                    PixCopiaECola = resultadoIntegracao.PixCopiaECola,
+                    LinkPagamento = resultadoIntegracao.LinkPagamento
                 };
             }
         });
 
         return resultado!;
     }
+
+    private static DadosCartaoCredito ConverterDadosCartao(DTODadosCartaoPedido dto, string ipRemoto)
+    {
+        var ano = SomenteDigitos(dto.AnoExpiracao);
+        if (ano.Length == 2)
+            ano = "20" + ano;
+
+        return new DadosCartaoCredito
+        {
+            NumeroCartao = SomenteDigitos(dto.NumeroCartao),
+            NomeImpressoCartao = dto.NomeImpressoCartao?.Trim() ?? "",
+            MesExpiracao = SomenteDigitos(dto.MesExpiracao).PadLeft(2, '0'),
+            AnoExpiracao = ano,
+            CodigoSeguranca = SomenteDigitos(dto.CodigoSeguranca),
+            NomeTitular = dto.NomeTitular?.Trim() ?? "",
+            EmailTitular = dto.EmailTitular?.Trim() ?? "",
+            CpfOuCnpjTitular = SomenteDigitos(dto.CpfOuCnpjTitular),
+            CepTitular = SomenteDigitos(dto.CepTitular),
+            NumeroEnderecoTitular = dto.NumeroEnderecoTitular?.Trim() ?? "",
+            ComplementoEnderecoTitular = string.IsNullOrWhiteSpace(dto.ComplementoEnderecoTitular) ? null : dto.ComplementoEnderecoTitular.Trim(),
+            TelefoneTitular = SomenteDigitos(dto.TelefoneTitular),
+            IpRemoto = ipRemoto
+        };
+    }
+
+    private static string SomenteDigitos(string? valor) =>
+        new string((valor ?? "").Where(char.IsDigit).ToArray());
     
     private Pessoa GerenciarPessoa(DTOPedidoInclusao dtoPedido)
     {

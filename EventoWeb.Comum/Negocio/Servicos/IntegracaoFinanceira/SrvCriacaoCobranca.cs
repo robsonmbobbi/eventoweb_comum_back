@@ -23,7 +23,7 @@ namespace EventoWeb.Comum.Negocio.Servicos.IntegracaoFinanceira
             m_Pedidos = pedidos;
         }
 
-        public DadosRetornoIntegracaoExterna Criar(Pedido pedido, int? numeroParcelas)
+        public DadosRetornoIntegracaoExterna Criar(Pedido pedido, int? numeroParcelas, DadosCartaoCredito? dadosCartao = null)
         {
             if (pedido.Tipo != EnumTipoPedido.Debito) 
             { 
@@ -34,7 +34,7 @@ namespace EventoWeb.Comum.Negocio.Servicos.IntegracaoFinanceira
             var integradorExterno = m_IntegracoesExternas[integracao.Integrador.IntegracaoExterna];
 
             var retorno = integradorExterno
-                .CriarCobranca(integracao, pedido, numeroParcelas)
+                .CriarCobranca(integracao, pedido, numeroParcelas, dadosCartao)
                 .Result;
 
             var registroIntegracao = new RegistroIntegracaoFinanceira(

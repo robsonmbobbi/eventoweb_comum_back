@@ -14,5 +14,6 @@ public class DTOPedidoInclusao
     public string CelularPagador { get; set; }
     public string EmailPagador { get; set; }
     public int? NumeroParcelas { get; set; }
+    public DTODadosCartaoPedido? DadosCartao { get; set; }
     public string? Motivo { get; set; }
 }

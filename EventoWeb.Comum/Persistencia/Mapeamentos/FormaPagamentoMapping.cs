@@ -22,6 +22,13 @@ public class FormaPagamentoMapping : ClassMapping<FormaPagamento>
             });
         }); 
 
+        ManyToOne(x => x.Evento, m =>
+            {
+                m.Access(Accessor.Property);
+                m.Column("id_evento");
+                m.NotNullable(true);
+            });
+
         this.Component(x => x.Nome, c =>
         {
             c.Access(Accessor.NoSetter);

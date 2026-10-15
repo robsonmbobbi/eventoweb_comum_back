@@ -47,7 +47,7 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
                 c.Property(o => o.Valor, m => {
                     m.Access(Accessor.NoSetter);
                     m.NotNullable(false);
-                    m.Column("regulamento");
+                    m.Column("motivo");
                     m.Type(NHibernateUtil.StringClob);
                 });
             });

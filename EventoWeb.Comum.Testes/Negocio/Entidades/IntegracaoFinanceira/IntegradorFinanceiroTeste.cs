@@ -26,6 +26,22 @@ namespace EventoWeb.Comum.Testes.Negocio.IntegracaoFinanceira
             Assert.Equal(contaBancaria, integrador.ContaBancaria);
             Assert.Equal("token_teste_123", integrador.TokenAcesso.Valor);
             Assert.Equal(EnumIntegracaoExterna.Asaas, integrador.IntegracaoExterna);
+            Assert.Equal(EnumAmbienteIntegracao.Producao, integrador.Ambiente);
+        }
+
+        [Fact]
+        public void CriarComAmbienteTeste_DeveDefinirAmbiente()
+        {
+            // Arrange
+            var evento = CriarEventoValido();
+            var contaBancaria = CriarContaBancariaValida(evento: evento);
+            var tokenAcesso = new String1000("token_teste_123");
+
+            // Act
+            var integrador = new IntegradorFinanceiro(evento, contaBancaria, tokenAcesso, EnumIntegracaoExterna.Asaas, EnumAmbienteIntegracao.Teste);
+
+            // Assert
+            Assert.Equal(EnumAmbienteIntegracao.Teste, integrador.Ambiente);
         }
 
         [Fact]

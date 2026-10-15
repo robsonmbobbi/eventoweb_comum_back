@@ -49,7 +49,7 @@ namespace EventoWeb.Comum.Persistencia.MigracoesBD
             Alter.Table(tabela)
                 .AddColumn("id_evento")
                 .AsInt32()
-                .Nullable();
+                .NotNullable();
         }
 
         private void RemoverColunaEvento(string tabela)

@@ -35,7 +35,7 @@ namespace EventoWeb.Comum.Negocio.Servicos
             m_SrvNotificacaoInscricoes = srvNotificacaoInscricoes;
         }
 
-        public DadosRetornoIntegracaoExterna? Incluir(Pedido pedido, int? numeroParcelas)
+        public DadosRetornoIntegracaoExterna? Incluir(Pedido pedido, int? numeroParcelas, DadosCartaoCredito? dadosCartao = null)
         {
             foreach(var inscricao in pedido.Inscricoes)
             {
@@ -55,7 +55,7 @@ namespace EventoWeb.Comum.Negocio.Servicos
                     m_Pedidos
                 );
 
-                retornoIntegracao = servico.Criar(pedido, numeroParcelas);
+                retornoIntegracao = servico.Criar(pedido, numeroParcelas, dadosCartao);
             }
 
             m_SrvNotificacaoInscricoes.Notificar(pedido.Inscricoes, EnumTipoNotificacaoInscricao.InscricaoRecebida);

@@ -53,7 +53,15 @@ namespace EventoWeb.Comum.Infraestrutura.Mapeamentos.Financeiro
                 m.Column("integracao_externa");
                 m.NotNullable(true);
                 m.Type<EnumGeneric<EnumIntegracaoExterna>>();
-            });            
+            });
+
+            Property(x => x.Ambiente, m =>
+            {
+                m.Access(Accessor.Property);
+                m.Column("ambiente");
+                m.NotNullable(true);
+                m.Type<EnumGeneric<EnumAmbienteIntegracao>>();
+            });
         }
     }
 }
