@@ -1,4 +1,4 @@
-using EventoWeb.Comum.Negocio.Entidades;
+﻿using EventoWeb.Comum.Negocio.Entidades;
 
 namespace EventoWeb.Comum.Aplicacao.Eventos;
 
@@ -16,7 +16,8 @@ public static class Conversao
             IdadeMinimaAdulto = evento.IdadeMinimaInscricaoAdulto.Valor,
             Logotipo = evento.Logotipo == null ? null : Convert.ToBase64String(evento.Logotipo.Arquivo),
             Nome = evento.Nome.Valor,
-            Regulamento = evento.Regulamento?.Valor
+            Regulamento = evento.Regulamento?.Valor,
+            ContatoSecretaria = evento.ContatoSecretaria?.Valor
         };
     }
 

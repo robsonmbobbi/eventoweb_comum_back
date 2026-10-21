@@ -1,6 +1,7 @@
 using EventoWeb.Comum.Negocio.Entidades;
 using EventoWeb.Comum.Negocio.Entidades.Notificacoes;
 using EventoWeb.Comum.Negocio.ObjetosValor;
+using static EventoWeb.Comum.Testes.Negocio.Fixtures.ArquivosFixtures;
 using static EventoWeb.Comum.Testes.Negocio.Fixtures.EventosFixtures;
 
 namespace EventoWeb.Comum.Testes.Negocio.Fixtures
@@ -11,82 +12,52 @@ namespace EventoWeb.Comum.Testes.Negocio.Fixtures
     public static class NotificacoesFixtures
     {
         /// <summary>
-        /// Cria um ModeloMensagemNotificacao com dados válidos
+        /// Cria um ModeloMensagemEmail com dados válidos
         /// </summary>
-        public static ModeloMensagemNotificacao CriarModeloMensagemValido()
+        public static ModeloMensagemEmail CriarModeloEmailValido(
+            EnumTipoNotificacao tipo = EnumTipoNotificacao.InscricaoRecebidaAdulto,
+            Evento? evento = null)
         {
-            var evento = CriarEventoValido();
-            var mensagem = new StringClob("Esta é uma mensagem de teste para notificação");
-            var assunto = new String200("Assunto de Teste");
-            var nome = new String200("Modelo de Teste");
-
-            return new ModeloMensagemNotificacao(
-                evento,
-                EnumMeioNotificacao.EMail,
-                EnumTipoNotificacao.InscricaoRecebida,
-                mensagem,
-                assunto,
-                nome
-            );
-        }
-
-        /// <summary>
-        /// Cria um ModeloMensagemNotificacao com meio específico
-        /// </summary>
-        public static ModeloMensagemNotificacao CriarModeloMensagemComMeio(EnumMeioNotificacao meio)
-        {
-            var evento = CriarEventoValido();
-            var mensagem = new StringClob("Mensagem de teste");
-            var assunto = new String200("Assunto");
-            var nome = new String200("Modelo Teste");
-
-            return new ModeloMensagemNotificacao(
-                evento,
-                meio,
-                EnumTipoNotificacao.InscricaoRecebida,
-                mensagem,
-                assunto,
-                nome
-            );
-        }
-
-        /// <summary>
-        /// Cria um ModeloMensagemNotificacao com tipo específico
-        /// </summary>
-        public static ModeloMensagemNotificacao CriarModeloMensagemComTipo(EnumTipoNotificacao tipo)
-        {
-            var evento = CriarEventoValido();
-            var mensagem = new StringClob("Mensagem de teste");
-            var assunto = new String200("Assunto");
-            var nome = new String200("Modelo Teste");
-
-            return new ModeloMensagemNotificacao(
-                evento,
-                EnumMeioNotificacao.EMail,
+            return new ModeloMensagemEmail(
+                evento ?? CriarEventoValido(),
                 tipo,
-                mensagem,
-                assunto,
-                nome
+                new String200("Modelo de Teste"),
+                new String200("Assunto de Teste"),
+                new StringClob("Esta é uma mensagem de teste para notificação")
             );
         }
 
         /// <summary>
-        /// Cria um ModeloMensagemNotificacao sem assunto (null)
+        /// Cria um ModeloMensagemWhatsapp com dados válidos
         /// </summary>
-        public static ModeloMensagemNotificacao CriarModeloMensagemSemAssunto()
+        public static ModeloMensagemWhatsapp CriarModeloWhatsappValido(
+            EnumTipoNotificacao tipo = EnumTipoNotificacao.InscricaoRecebidaAdulto,
+            Evento? evento = null)
         {
-            var evento = CriarEventoValido();
-            var mensagem = new StringClob("Mensagem de teste");
-            var nome = new String200("Modelo Teste");
-
-            return new ModeloMensagemNotificacao(
-                evento,
-                EnumMeioNotificacao.EMail,
-                EnumTipoNotificacao.InscricaoRecebida,
-                mensagem,
-                null,
-                nome
+            return new ModeloMensagemWhatsapp(
+                evento ?? CriarEventoValido(),
+                tipo,
+                new String200("Modelo WhatsApp de Teste"),
+                new String200("inscricao_recebida")
             );
+        }
+
+        /// <summary>
+        /// Cria um ModeloMensagemNotificacao (e-mail) com dados válidos
+        /// </summary>
+        public static ModeloMensagemNotificacao CriarModeloMensagemValido() => CriarModeloEmailValido();
+
+        /// <summary>
+        /// Cria um ModeloMensagemNotificacao (e-mail) com tipo específico
+        /// </summary>
+        public static ModeloMensagemNotificacao CriarModeloMensagemComTipo(EnumTipoNotificacao tipo) => CriarModeloEmailValido(tipo);
+
+        /// <summary>
+        /// Cria um anexo de modelo com um PDF
+        /// </summary>
+        public static AnexoModeloMensagem CriarAnexoValido(string nomeArquivo = "Regulamento.pdf")
+        {
+            return new AnexoModeloMensagem(new String200(nomeArquivo), CriarPDF());
         }
 
         /// <summary>

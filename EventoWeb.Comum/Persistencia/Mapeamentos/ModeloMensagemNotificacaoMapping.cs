@@ -10,6 +10,17 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
         public ModeloMensagemNotificacaoMapping()
         {
             Table("modelos_mensagem_notificacao");
+
+            // A própria coluna "meio" identifica a subclasse (e-mail ou WhatsApp).
+            Discriminator(d =>
+            {
+                d.Column("meio");
+                d.Type(NHibernateUtil.Int16);
+                d.NotNullable(true);
+            });
+
+            Abstract(true);
+
             Id(x => x.Id, m =>
             {
                 m.Access(Accessor.NoSetter);
@@ -27,12 +38,15 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
                 m.NotNullable(true);
             });
 
+            // Somente leitura: o valor gravado é o do discriminador.
             Property(x => x.Meio, m =>
             {
                 m.Access(Accessor.Property);
                 m.Column("meio");
                 m.Type<EnumGeneric<EnumMeioNotificacao>>();
                 m.NotNullable(true);
+                m.Insert(false);
+                m.Update(false);
             });
 
             Property(x => x.Tipo, m =>
@@ -41,18 +55,6 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
                 m.Column("tipo");
                 m.Type<EnumGeneric<EnumTipoNotificacao>>();
                 m.NotNullable(true);
-            });
-
-            Component(x => x.Assunto, c =>
-            {
-                c.Access(Accessor.Property);
-                c.Property(y => y.Valor, m =>
-                {
-                    m.Access(Accessor.NoSetter);
-                    m.Column("assunto");
-                    m.Length(200);
-                    m.NotNullable(false);
-                });
             });
 
             Component(x => x.Nome, c =>
@@ -67,22 +69,85 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
                 });
             });
 
-            Component(x => x.Mensagem, c =>
-            {
-                c.Access(Accessor.Property);
-                c.Property(o => o.Valor, m => {
-                    m.Access(Accessor.NoSetter);
-                    m.NotNullable(true);
-                    m.Column("mensagem");
-                    m.Type(NHibernateUtil.StringClob);
-                });
-            });
-
             Property(x => x.Ativo, m =>
             {
                 m.Column("ativo");
                 m.Access(Accessor.Property);
                 m.NotNullable(true);
+            });
+
+            Bag(x => x.Anexos, m =>
+            {
+                m.Access(Accessor.Field);
+                m.Key(k =>
+                {
+                    k.Column("id_modelo");
+                    k.NotNullable(true);
+                });
+                m.Cascade(Cascade.All | Cascade.DeleteOrphans);
+            }, r => r.OneToMany());
+        }
+    }
+
+    public class ModeloMensagemEmailMapping : SubclassMapping<ModeloMensagemEmail>
+    {
+        public ModeloMensagemEmailMapping()
+        {
+            DiscriminatorValue((int)EnumMeioNotificacao.EMail);
+
+            Component(x => x.Assunto, c =>
+            {
+                c.Access(Accessor.Property);
+                c.Property(y => y.Valor, m =>
+                {
+                    m.Access(Accessor.NoSetter);
+                    m.Column("assunto");
+                    m.Length(200);
+                    m.NotNullable(false);
+                });
+            });
+
+            Component(x => x.Mensagem, c =>
+            {
+                c.Access(Accessor.Property);
+                c.Property(o => o.Valor, m => {
+                    m.Access(Accessor.NoSetter);
+                    m.NotNullable(false);
+                    m.Column("mensagem");
+                    m.Type(NHibernateUtil.StringClob);
+                });
+            });
+        }
+    }
+
+    public class ModeloMensagemWhatsappMapping : SubclassMapping<ModeloMensagemWhatsapp>
+    {
+        public ModeloMensagemWhatsappMapping()
+        {
+            DiscriminatorValue((int)EnumMeioNotificacao.WhatsApp);
+
+            Component(x => x.NomeTemplate, c =>
+            {
+                c.Access(Accessor.Property);
+                c.Property(y => y.Valor, m =>
+                {
+                    m.Access(Accessor.NoSetter);
+                    m.Column("nome_template_whatsapp");
+                    m.Length(200);
+                    m.NotNullable(false);
+                });
+            });
+
+            Component(x => x.IdiomaTemplate, c =>
+            {
+                c.Access(Accessor.Property);
+                c.Property(y => y.Valor, m =>
+                {
+                    m.Access(Accessor.NoSetter);
+                    m.Column("idioma_template_whatsapp");
+                    m.Length(100);
+                    m.NotNullable(false);
+                });
             });
         }
     }

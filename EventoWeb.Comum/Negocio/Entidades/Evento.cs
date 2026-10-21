@@ -9,6 +9,7 @@ namespace EventoWeb.Comum.Negocio.Entidades
         private Periodo m_PeriodoInscricaoOnLine;
         private Periodo m_PeriodoRealizacaoEvento;
         private StringClob? m_Regulamento;
+        private String200? m_ContatoSecretaria;
 
         protected Evento()
         {
@@ -52,6 +53,12 @@ namespace EventoWeb.Comum.Negocio.Entidades
         {
             get => m_Regulamento;
             set => m_Regulamento = value;
+        }
+
+        public virtual String200? ContatoSecretaria
+        {
+            get => m_ContatoSecretaria;
+            set => m_ContatoSecretaria = value;
         }
     }
 }

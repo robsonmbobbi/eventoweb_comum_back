@@ -1,4 +1,4 @@
-namespace EventoWeb.Comum.Aplicacao.Eventos;
+﻿namespace EventoWeb.Comum.Aplicacao.Eventos;
 
 public class DTOEvento
 {
@@ -11,4 +11,5 @@ public class DTOEvento
     public string? Logotipo { get; set; }
     public int IdadeMinimaAdulto { get; set; }
     public string? Regulamento { get; set; }
+    public string? ContatoSecretaria { get; set; }
 }

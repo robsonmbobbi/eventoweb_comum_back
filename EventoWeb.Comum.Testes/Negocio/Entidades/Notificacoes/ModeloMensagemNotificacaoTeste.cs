@@ -1,124 +1,64 @@
-using EventoWeb.Comum.Negocio.Entidades;
 using EventoWeb.Comum.Negocio.Entidades.Notificacoes;
 using EventoWeb.Comum.Negocio.ObjetosValor;
-using EventoWeb.Comum.Testes.Negocio.Fixtures;
 using static EventoWeb.Comum.Testes.Negocio.Fixtures.EventosFixtures;
 using static EventoWeb.Comum.Testes.Negocio.Fixtures.NotificacoesFixtures;
+using static EventoWeb.Comum.Testes.Negocio.Fixtures.PessoasFixtures;
 
 namespace EventoWeb.Comum.Testes.Negocio.Notificacoes
 {
-    public class ModeloMensagemNotificacaoTeste
+    public class ModeloMensagemEmailTeste
     {
         [Fact]
         public void CriarModeloComDadosValidos_DeveDefinirPropriedadesCorretas()
         {
-            // Arrange
             var evento = CriarEventoValido();
-            var mensagem = new StringClob("Mensagem de teste");
-            var assunto = new String200("Assunto de Teste");
             var nome = new String200("Modelo de Teste");
-            var meio = EnumMeioNotificacao.EMail;
-            var tipo = EnumTipoNotificacao.InscricaoRecebida;
+            var assunto = new String200("Assunto de Teste");
+            var mensagem = new StringClob("Mensagem de teste");
 
-            // Act
-            var modelo = new ModeloMensagemNotificacao(evento, meio, tipo, mensagem, assunto, nome);
+            var modelo = new ModeloMensagemEmail(evento, EnumTipoNotificacao.InscricaoAceita, nome, assunto, mensagem);
 
-            // Assert
-            Assert.NotNull(modelo);
             Assert.Equal(evento, modelo.Evento);
-            Assert.Equal(meio, modelo.Meio);
-            Assert.Equal(tipo, modelo.Tipo);
-            Assert.Equal(mensagem, modelo.Mensagem);
-            Assert.Equal(assunto, modelo.Assunto);
-            Assert.Equal(nome, modelo.Nome);
-            Assert.True(modelo.Ativo);
-        }
-
-        [Fact]
-        public void CriarModeloComEventoNulo_DeveValidarParametroObrigatorio()
-        {
-            // Arrange
-            var mensagem = new StringClob("Mensagem");
-            var assunto = new String200("Assunto");
-            var nome = new String200("Modelo");
-
-            // Act & Assert - Evento é um parâmetro obrigatório
-            Assert.Throws<ArgumentNullException>(() =>
-                new ModeloMensagemNotificacao(null, EnumMeioNotificacao.EMail, EnumTipoNotificacao.InscricaoRecebida, mensagem, assunto, nome)
-            );
-        }
-
-        [Fact]
-        public void CriarModeloComMensagemNula_DeveValidarParametroObrigatorio()
-        {
-            // Arrange
-            var evento = CriarEventoValido();
-            var assunto = new String200("Assunto");
-            var nome = new String200("Modelo");
-
-            // Act & Assert - Mensagem é um parâmetro obrigatório
-            Assert.Throws<ArgumentNullException>(() =>
-                new ModeloMensagemNotificacao(evento, EnumMeioNotificacao.EMail, EnumTipoNotificacao.InscricaoRecebida, null, assunto, nome)
-            );
-        }
-
-        [Fact]
-        public void CriarModeloComNomeNulo_DeveValidarParametroObrigatorio()
-        {
-            // Arrange
-            var evento = CriarEventoValido();
-            var mensagem = new StringClob("Mensagem");
-            var assunto = new String200("Assunto");
-
-            // Act & Assert - Nome é um parâmetro obrigatório
-            Assert.Throws<ArgumentNullException>(() =>
-                new ModeloMensagemNotificacao(evento, EnumMeioNotificacao.EMail, EnumTipoNotificacao.InscricaoRecebida, mensagem, assunto, null)
-            );
-        }
-
-        [Fact]
-        public void CriarModelo_PropriedadeAtivoDeveSempreSerTrue()
-        {
-            // Act
-            var modelo = CriarModeloMensagemValido();
-
-            // Assert
-            Assert.True(modelo.Ativo);
-        }
-
-        [Fact]
-        public void CriarModelo_AssuntoPodenteSerNulo()
-        {
-            // Act
-            var modelo = CriarModeloMensagemSemAssunto();
-
-            // Assert
-            Assert.NotNull(modelo);
-            Assert.Null(modelo.Assunto);
-        }
-
-        [Fact]
-        public void CriarModeloComMeioEMail_DeveArmazenarMeioCorreto()
-        {
-            // Act
-            var modelo = CriarModeloMensagemComMeio(EnumMeioNotificacao.EMail);
-
-            // Assert
             Assert.Equal(EnumMeioNotificacao.EMail, modelo.Meio);
+            Assert.Equal(EnumTipoNotificacao.InscricaoAceita, modelo.Tipo);
+            Assert.Equal(nome, modelo.Nome);
+            Assert.Equal(assunto, modelo.Assunto);
+            Assert.Equal(mensagem, modelo.Mensagem);
+            Assert.True(modelo.Ativo);
+            Assert.Empty(modelo.Anexos);
         }
 
         [Fact]
-        public void CriarModeloComMeioWhatsApp_DeveArmazenarMeioCorreto()
+        public void CriarModeloComEventoNulo_DeveLancarExcecao()
         {
-            // Act
-            var modelo = CriarModeloMensagemComMeio(EnumMeioNotificacao.WhatsApp);
+            Assert.Throws<ArgumentNullException>(() =>
+                new ModeloMensagemEmail(null!, EnumTipoNotificacao.InscricaoAceita, new String200("Modelo"), new String200("Assunto"), new StringClob("Mensagem")));
+        }
 
-            // Assert
-            Assert.Equal(EnumMeioNotificacao.WhatsApp, modelo.Meio);
+        [Fact]
+        public void CriarModeloComNomeNulo_DeveLancarExcecao()
+        {
+            Assert.Throws<ArgumentNullException>(() =>
+                new ModeloMensagemEmail(CriarEventoValido(), EnumTipoNotificacao.InscricaoAceita, null!, new String200("Assunto"), new StringClob("Mensagem")));
+        }
+
+        [Fact]
+        public void CriarModeloComAssuntoNulo_DeveLancarExcecao()
+        {
+            Assert.Throws<ArgumentNullException>(() =>
+                new ModeloMensagemEmail(CriarEventoValido(), EnumTipoNotificacao.InscricaoAceita, new String200("Modelo"), null!, new StringClob("Mensagem")));
+        }
+
+        [Fact]
+        public void CriarModeloComMensagemNula_DeveLancarExcecao()
+        {
+            Assert.Throws<ArgumentNullException>(() =>
+                new ModeloMensagemEmail(CriarEventoValido(), EnumTipoNotificacao.InscricaoAceita, new String200("Modelo"), new String200("Assunto"), null!));
         }
 
         [Theory]
-        [InlineData(EnumTipoNotificacao.InscricaoRecebida)]
+        [InlineData(EnumTipoNotificacao.InscricaoRecebidaAdulto)]
+        [InlineData(EnumTipoNotificacao.InscricaoRecebidaInfantil)]
         [InlineData(EnumTipoNotificacao.InscricaoAceita)]
         [InlineData(EnumTipoNotificacao.InscricaoRejeitada)]
         [InlineData(EnumTipoNotificacao.PedidoRealizado)]
@@ -126,120 +66,130 @@ namespace EventoWeb.Comum.Testes.Negocio.Notificacoes
         [InlineData(EnumTipoNotificacao.NovoPagamento)]
         public void CriarModeloComDiferentesTiposNotificacao_DeveArmazenarTipoCorreto(EnumTipoNotificacao tipo)
         {
-            // Act
-            var modelo = CriarModeloMensagemComTipo(tipo);
+            var modelo = CriarModeloEmailValido(tipo);
 
-            // Assert
             Assert.Equal(tipo, modelo.Tipo);
         }
 
         [Fact]
-        public void CriarModelo_MensagemNaoDeveSerVazia()
+        public void IncluirVariosAnexos_DeveManterTodos()
         {
-            // Act
-            var modelo = CriarModeloMensagemValido();
+            var modelo = CriarModeloEmailValido();
 
-            // Assert
-            Assert.NotNull(modelo.Mensagem);
-            Assert.NotEmpty(modelo.Mensagem.Valor);
+            modelo.IncluirAnexo(CriarAnexoValido("Regulamento.pdf"));
+            modelo.IncluirAnexo(CriarAnexoValido("Programacao.pdf"));
+
+            Assert.Equal(2, modelo.Anexos.Count());
         }
 
         [Fact]
-        public void CriarModelo_NomeNaoDeveSerVazio()
+        public void RemoverAnexo_DeveRetirarDaLista()
         {
-            // Act
-            var modelo = CriarModeloMensagemValido();
+            var modelo = CriarModeloEmailValido();
+            var anexo = CriarAnexoValido();
+            modelo.IncluirAnexo(anexo);
 
-            // Assert
-            Assert.NotNull(modelo.Nome);
-            Assert.NotEmpty(modelo.Nome.Valor);
+            modelo.RemoverAnexo(anexo);
+
+            Assert.Empty(modelo.Anexos);
         }
 
         [Fact]
-        public void CriarModelo_EventoNaoDeveSerNulo()
+        public void IncluirAnexoNulo_DeveLancarExcecao()
         {
-            // Act
-            var modelo = CriarModeloMensagemValido();
+            Assert.Throws<ArgumentNullException>(() => CriarModeloEmailValido().IncluirAnexo(null!));
+        }
 
-            // Assert
-            Assert.NotNull(modelo.Evento);
+        [Fact]
+        public void ObterDestinatario_DeveRetornarEmailDaPessoa()
+        {
+            var pessoa = CriarPessoaValida();
+
+            Assert.Equal(pessoa.Email.Endereco, CriarModeloEmailValido().ObterDestinatario(pessoa));
         }
 
         [Fact]
         public void MudarPropriedadeAtivo_DeveAtualizarValor()
         {
-            // Arrange
-            var modelo = CriarModeloMensagemValido();
-            Assert.True(modelo.Ativo);
+            var modelo = CriarModeloEmailValido();
 
-            // Act
             modelo.Ativo = false;
 
-            // Assert
             Assert.False(modelo.Ativo);
         }
+    }
 
-        #region Testes de Validação de Parâmetros Nulos
-
+    public class ModeloMensagemWhatsappTeste
+    {
         [Fact]
-        public void CriarModeloComMeioNulo_DeveValidarParametroObrigatorio()
+        public void CriarModeloComDadosValidos_DeveDefinirPropriedadesCorretas()
         {
-            // Arrange
             var evento = CriarEventoValido();
-            var mensagem = new StringClob("Mensagem");
-            var assunto = new String200("Assunto");
-            var nome = new String200("Modelo");
+            var nomeTemplate = new String200("inscricao_recebida");
 
-            // Act & Assert - Meio é um parâmetro obrigatório (enum não pode ser nulo em C#)
-            var modelo = new ModeloMensagemNotificacao(evento, EnumMeioNotificacao.EMail, EnumTipoNotificacao.InscricaoRecebida, mensagem, assunto, nome);
+            var modelo = new ModeloMensagemWhatsapp(evento, EnumTipoNotificacao.InscricaoRecebidaAdulto, new String200("Modelo"), nomeTemplate);
 
-            // Assert
-            Assert.True(modelo.Meio == EnumMeioNotificacao.EMail || modelo.Meio == EnumMeioNotificacao.WhatsApp);
+            Assert.Equal(evento, modelo.Evento);
+            Assert.Equal(EnumMeioNotificacao.WhatsApp, modelo.Meio);
+            Assert.Equal(EnumTipoNotificacao.InscricaoRecebidaAdulto, modelo.Tipo);
+            Assert.Equal(nomeTemplate, modelo.NomeTemplate);
+            Assert.True(modelo.Ativo);
+            Assert.Null(modelo.Anexo);
         }
 
         [Fact]
-        public void CriarModeloComTipoNulo_DeveValidarParametroObrigatorio()
+        public void CriarModeloSemIdioma_DeveUsarPtBR()
         {
-            // Arrange
-            var evento = CriarEventoValido();
-            var mensagem = new StringClob("Mensagem");
-            var assunto = new String200("Assunto");
-            var nome = new String200("Modelo");
-
-            // Act & Assert - Tipo é um parâmetro obrigatório (enum não pode ser nulo em C#)
-            var modelo = new ModeloMensagemNotificacao(evento, EnumMeioNotificacao.EMail, EnumTipoNotificacao.InscricaoRecebida, mensagem, assunto, nome);
-
-            // Assert
-            Assert.NotNull(modelo);
-            Assert.True(modelo.Tipo != null);
+            Assert.Equal("pt_BR", CriarModeloWhatsappValido().IdiomaTemplate.Valor);
         }
 
         [Fact]
-        public void CriarModelo_ValidarTodosParametrosObrigatorios()
+        public void CriarModeloComIdioma_DeveArmazenarIdiomaInformado()
         {
-            // Arrange & Act
-            var modelo = CriarModeloMensagemValido();
+            var modelo = new ModeloMensagemWhatsapp(CriarEventoValido(), EnumTipoNotificacao.InscricaoAceita,
+                new String200("Modelo"), new String200("inscricao_aceita"), new String100("en_US"));
 
-            // Assert - Valida que parâmetros obrigatórios foram preservados
-            Assert.NotNull(modelo.Evento);
-            Assert.NotNull(modelo.Mensagem);
-            Assert.NotNull(modelo.Nome);
-            Assert.True(Enum.IsDefined(typeof(EnumMeioNotificacao), modelo.Meio));
-            Assert.True(Enum.IsDefined(typeof(EnumTipoNotificacao), modelo.Tipo));
+            Assert.Equal("en_US", modelo.IdiomaTemplate.Valor);
         }
 
         [Fact]
-        public void CriarModelo_ValidarParametrosOpcionais()
+        public void CriarModeloComNomeTemplateNulo_DeveLancarExcecao()
         {
-            // Act
-            var modeloComAssunto = CriarModeloMensagemValido();
-            var modeloSemAssunto = CriarModeloMensagemSemAssunto();
-
-            // Assert - Assunto é um parâmetro opcional
-            Assert.NotNull(modeloComAssunto.Assunto);
-            Assert.Null(modeloSemAssunto.Assunto);
+            Assert.Throws<ArgumentNullException>(() =>
+                new ModeloMensagemWhatsapp(CriarEventoValido(), EnumTipoNotificacao.InscricaoAceita, new String200("Modelo"), null!));
         }
 
-        #endregion
+        [Fact]
+        public void DefinirAnexo_DeveManterApenasUm()
+        {
+            var modelo = CriarModeloWhatsappValido();
+            var segundo = CriarAnexoValido("Regulamento2.pdf");
+
+            modelo.DefinirAnexo(CriarAnexoValido("Regulamento1.pdf"));
+            modelo.DefinirAnexo(segundo);
+
+            Assert.Single(modelo.Anexos);
+            Assert.Same(segundo, modelo.Anexo);
+        }
+
+        [Fact]
+        public void DefinirAnexoNulo_DeveRemoverAnexo()
+        {
+            var modelo = CriarModeloWhatsappValido();
+            modelo.DefinirAnexo(CriarAnexoValido());
+
+            modelo.DefinirAnexo(null);
+
+            Assert.Null(modelo.Anexo);
+            Assert.Empty(modelo.Anexos);
+        }
+
+        [Fact]
+        public void ObterDestinatario_DeveRetornarCelularWhatsappDaPessoa()
+        {
+            var pessoa = CriarPessoaValida();
+
+            Assert.Equal(pessoa.CelularWP.Numero, CriarModeloWhatsappValido().ObterDestinatario(pessoa));
+        }
     }
 }

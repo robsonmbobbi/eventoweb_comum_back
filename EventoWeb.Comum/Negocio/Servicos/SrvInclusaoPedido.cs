@@ -59,7 +59,7 @@ namespace EventoWeb.Comum.Negocio.Servicos
             }
 
             m_SrvNotificacaoInscricoes.Notificar(pedido.Inscricoes, EnumTipoNotificacaoInscricao.InscricaoRecebida);
-            m_SrvNotificacaoPedidoRealizado.Notificar(pedido, retornoIntegracao);
+            m_SrvNotificacaoPedidoRealizado.Notificar(pedido);
 
             return retornoIntegracao;
         }

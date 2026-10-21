@@ -10,3 +10,4 @@ EventoWeb.Nucleo/bin
 /.vs/eventoweb_comum_back/v17
 /.vs/eventoweb_comum_back/v18
 /.vs
+*.DS_Store

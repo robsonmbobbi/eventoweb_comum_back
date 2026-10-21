@@ -94,6 +94,17 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
                     m.Type(NHibernateUtil.StringClob);
                 });
             });
+
+            this.Component(x => x.ContatoSecretaria, c =>
+            {
+                c.Access(Accessor.Property);
+                c.Property(o => o.Valor, m => {
+                    m.Access(Accessor.NoSetter);
+                    m.NotNullable(false);
+                    m.Column("contato_secretaria");
+                    m.Length(200);
+                });
+            });
         }
     }
 }

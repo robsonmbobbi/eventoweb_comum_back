@@ -19,16 +19,6 @@ namespace EventoWeb.Comum.Negocio.Servicos.Notificacoes.RegistrosIntegracao
             var modelos = m_ModelosNotificacao.ListarPorTipo(registro.Evento.Id, EnumTipoNotificacao.PagamentoRecebido);
             foreach (var modelo in modelos)
             {
-                var destinatario = "";
-                if (modelo.Meio == EnumMeioNotificacao.EMail)
-                {
-                    destinatario = registro.Conta.Pessoa.Email.Endereco;
-                }
-                else
-                {
-                    destinatario = registro.Conta.Pessoa.CelularWP.Numero;
-                }
-
                 var tipoTransacao = "";
                 switch (registro.Tipo)
                 {
@@ -40,18 +30,27 @@ namespace EventoWeb.Comum.Negocio.Servicos.Notificacoes.RegistrosIntegracao
                         break;
                 }
 
-                var jsonVariaveis = JsonSerializer.Serialize(
-                    new
+                var jsonVariaveis = modelo is ModeloMensagemWhatsapp
+                    ? FormatacaoVariaveis.Serializar(new Dictionary<string, string>
                     {
-                        NomeEvento = modelo.Evento.Nome.Valor,
-                        TipoTransacao = tipoTransacao,
-                        registro.Transacao.Valor.Valor,
-                    }
-                );
+                        ["evento"] = FormatacaoVariaveis.Texto(modelo.Evento.Nome.Valor),
+                        ["valor"] = FormatacaoVariaveis.Valor(registro.Transacao.Valor.Valor),
+                        ["forma_pagamento"] = FormatacaoVariaveis.Texto(tipoTransacao, "Nenhum"),
+                        ["contato_secretaria"] = FormatacaoVariaveis.Texto(modelo.Evento.ContatoSecretaria?.Valor)
+                    })
+                    : JsonSerializer.Serialize(
+                        new
+                        {
+                            NomeEvento = modelo.Evento.Nome.Valor,
+                            TipoTransacao = tipoTransacao,
+                            registro.Transacao.Valor.Valor,
+                            ContatoSecretaria = modelo.Evento.ContatoSecretaria?.Valor
+                        }
+                    );
 
                 var mensagem = new MensagemNotificacao(
                     modelo,
-                    new String500(destinatario),
+                    new String500(modelo.ObterDestinatario(registro.Conta.Pessoa)),
                     new StringClob(jsonVariaveis)
                 );
                 m_Mensagens.Incluir(mensagem);
@@ -60,4 +59,3 @@ namespace EventoWeb.Comum.Negocio.Servicos.Notificacoes.RegistrosIntegracao
         }
     }
 }
-
