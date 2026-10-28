@@ -19,6 +19,9 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
                 d.NotNullable(true);
             });
 
+            // Sem isso o NHibernate usa o nome da classe como valor, que não converte para Int16.
+            DiscriminatorValue(-1);
+
             Abstract(true);
 
             Id(x => x.Id, m =>
@@ -78,7 +81,7 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
 
             Bag(x => x.Anexos, m =>
             {
-                m.Access(Accessor.Field);
+                m.Access(Accessor.NoSetter);
                 m.Key(k =>
                 {
                     k.Column("id_modelo");
@@ -93,7 +96,7 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
     {
         public ModeloMensagemEmailMapping()
         {
-            DiscriminatorValue((int)EnumMeioNotificacao.EMail);
+            DiscriminatorValue(0);
 
             Component(x => x.Assunto, c =>
             {
@@ -124,7 +127,7 @@ namespace EventoWeb.Comum.Persistencia.Mapeamentos
     {
         public ModeloMensagemWhatsappMapping()
         {
-            DiscriminatorValue((int)EnumMeioNotificacao.WhatsApp);
+            DiscriminatorValue(1);
 
             Component(x => x.NomeTemplate, c =>
             {
