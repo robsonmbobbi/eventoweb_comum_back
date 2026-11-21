@@ -142,7 +142,7 @@ public class AppPedidoInclusao : AppBase
             CodigoSeguranca = SomenteDigitos(dto.CodigoSeguranca),
             NomeTitular = dto.NomeTitular?.Trim() ?? "",
             EmailTitular = dto.EmailTitular?.Trim() ?? "",
-            CpfOuCnpjTitular = SomenteDigitos(dto.CpfOuCnpjTitular),
+            CpfOuCnpjTitular = SomenteAlfanumericos(dto.CpfOuCnpjTitular),
             CepTitular = SomenteDigitos(dto.CepTitular),
             NumeroEnderecoTitular = dto.NumeroEnderecoTitular?.Trim() ?? "",
             ComplementoEnderecoTitular = string.IsNullOrWhiteSpace(dto.ComplementoEnderecoTitular) ? null : dto.ComplementoEnderecoTitular.Trim(),
@@ -153,6 +153,10 @@ public class AppPedidoInclusao : AppBase
 
     private static string SomenteDigitos(string? valor) =>
         new string((valor ?? "").Where(char.IsDigit).ToArray());
+
+    /// <summary>Mantém letras e dígitos ASCII em maiúsculas (CPF ou CNPJ, inclusive o CNPJ alfanumérico).</summary>
+    private static string SomenteAlfanumericos(string? valor) =>
+        new string((valor ?? "").Where(char.IsAsciiLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
     
     private Pessoa GerenciarPessoa(DTOPedidoInclusao dtoPedido)
     {

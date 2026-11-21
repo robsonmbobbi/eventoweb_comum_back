@@ -123,7 +123,8 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
         }
 
         /// <summary>
-        /// Obtém cliente existente ou cria novo cliente
+        /// Obtém cliente existente ou cria novo cliente, sempre com as notificações
+        /// do Asaas (e-mail/SMS ao cliente) desativadas.
         /// </summary>
         private async Task<Customer> ObterOuCriarCliente(AsaasApi asaasApi, string cpfCnpj, string nome)
         {
@@ -134,10 +135,22 @@ namespace EventoWeb.Comum.Persistencia.Integracoes.Asaas
 
             var customer = customerResponse.Data.FirstOrDefault();
             if (customer != null)
-                return customer;
+            {
+                if (customer.NotificationDisabled)
+                    return customer;
+
+                // Campos nulos não são serializados, então só notificationDisabled é alterado.
+                var updateCustomerResponse = await asaasApi.Customer.Update(
+                    customer.Id, new UpdateCustomerRequest { NotificationDisabled = true });
+
+                if (!updateCustomerResponse.WasSucessfull())
+                    throw updateCustomerResponse.TratarErros();
+
+                return updateCustomerResponse.Data;
+            }
 
             var createCustomerResponse = await asaasApi.Customer.Create(
-                new CreateCustomerRequest { Name = nome, CpfCnpj = cpfCnpj });
+                new CreateCustomerRequest { Name = nome, CpfCnpj = cpfCnpj, NotificationDisabled = true });
 
             if (!createCustomerResponse.WasSucessfull())
                 throw createCustomerResponse.TratarErros();
