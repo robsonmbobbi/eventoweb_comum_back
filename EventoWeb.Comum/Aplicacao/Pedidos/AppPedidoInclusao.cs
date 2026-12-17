@@ -51,7 +51,13 @@ public class AppPedidoInclusao : AppBase
         m_EnvioNotificacao = envioNotificacao;
     }
 
-    public DTOResultadoPedido Incluir(DTOPedidoInclusao dtoPedido, string? ipRemoto)
+    /// <param name="dtoPedido">Dados do pedido.</param>
+    /// <param name="ipRemoto">IP do pagador, exigido no pagamento com os dados do cartão.</param>
+    /// <param name="permitirLinkPagamento">
+    /// Gera pedidos no cartão sem os dados do cartão, retornando o link de pagamento do integrador.
+    /// Fica fora do DTO para que só a aplicação hospedeira possa habilitar.
+    /// </param>
+    public DTOResultadoPedido Incluir(DTOPedidoInclusao dtoPedido, string? ipRemoto, bool permitirLinkPagamento = false)
     {
         DTOResultadoPedido? resultado = null;
         ExecutarSeguramente(() =>
@@ -70,7 +76,7 @@ public class AppPedidoInclusao : AppBase
             }
 
             DadosCartaoCredito? dadosCartao = null;
-            if (forma?.Tipo == EnumTipoPagamento.CartaoCredito)
+            if (forma?.Tipo == EnumTipoPagamento.CartaoCredito && !permitirLinkPagamento)
             {
                 dadosCartao = ConverterDadosCartao(
                     dtoPedido.DadosCartao ?? throw new Exception("Dados do cartão de crédito devem ser informados para pagamento com cartão."),
