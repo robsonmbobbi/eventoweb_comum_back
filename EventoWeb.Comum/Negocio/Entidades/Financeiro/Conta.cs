@@ -117,9 +117,20 @@ namespace EventoWeb.Comum.Negocio.Entidades.Financeiro
             ValorTotalJuros = new (m_Transacoes.Sum(tc => tc.Juros.Valor));
             ValorTotalMulta = new (m_Transacoes.Sum(tc => tc.Multa.Valor));
 
-            if (ValorTotalTransacoes.Valor >= Valor.Valor)
+            if (ValorAbatido >= Valor.Valor)
                 Liquidado = true;
         }
+
+        /// <summary>
+        /// Quanto do valor da conta já foi quitado: o que foi efetivamente movimentado,
+        /// descontados multa e juros (encargos) e somados os descontos concedidos.
+        /// </summary>
+        public virtual decimal ValorAbatido =>
+            (ValorTotalTransacoes?.Valor ?? 0) - (ValorTotalMulta?.Valor ?? 0) - (ValorTotalJuros?.Valor ?? 0)
+            + (ValorTotalDesconto?.Valor ?? 0);
+
+        /// <summary>Quanto ainda falta quitar (nunca negativo).</summary>
+        public virtual decimal Saldo => Math.Max(0, Valor.Valor - ValorAbatido);
 
         public virtual void RemoverTransacao(TransacaoConta transacaoConta)
         {

@@ -135,6 +135,55 @@ namespace EventoWeb.Comum.Testes.Negocio.Financeiro
         }
 
         [Fact]
+        public void AdicionarTransacaoComEncargosQueNaoCobremOSaldo_NaoDeveLiquidar()
+        {
+            // Arrange: recebe 500, mas 20 são multa e juros → abate 480 de 500
+            var conta = CriarContaValida(valor: 500.00m);
+            var contaBancaria = CriarContaBancariaValida(evento: conta.Evento);
+
+            // Act
+            conta.AdicionarTransacao(contaBancaria, DateTime.Now, new ValorMonetario(500.00m),
+                multa: new ValorMonetario(14.00m), juros: new ValorMonetario(6.00m));
+
+            // Assert
+            Assert.False(conta.Liquidado);
+            Assert.Equal(480.00m, conta.ValorAbatido);
+            Assert.Equal(20.00m, conta.Saldo);
+        }
+
+        [Fact]
+        public void AdicionarTransacaoComEncargosQueCobremOSaldo_DeveLiquidar()
+        {
+            // Arrange: recebe 520, dos quais 20 de encargos → abate exatamente 500
+            var conta = CriarContaValida(valor: 500.00m);
+            var contaBancaria = CriarContaBancariaValida(evento: conta.Evento);
+
+            // Act
+            conta.AdicionarTransacao(contaBancaria, DateTime.Now, new ValorMonetario(520.00m),
+                multa: new ValorMonetario(14.00m), juros: new ValorMonetario(6.00m));
+
+            // Assert
+            Assert.True(conta.Liquidado);
+            Assert.Equal(0m, conta.Saldo);
+        }
+
+        [Fact]
+        public void AdicionarTransacaoComDescontoQueCompletaOSaldo_DeveLiquidar()
+        {
+            // Arrange: recebe 450 com 50 de desconto → abate 500
+            var conta = CriarContaValida(valor: 500.00m);
+            var contaBancaria = CriarContaBancariaValida(evento: conta.Evento);
+
+            // Act
+            conta.AdicionarTransacao(contaBancaria, DateTime.Now, new ValorMonetario(450.00m),
+                desconto: new ValorMonetario(50.00m));
+
+            // Assert
+            Assert.True(conta.Liquidado);
+            Assert.Equal(500.00m, conta.ValorAbatido);
+        }
+
+        [Fact]
         public void AdicionarTransacaoEmContaLiquidada_DeveLancarExcecao()
         {
             // Arrange
@@ -212,7 +261,7 @@ namespace EventoWeb.Comum.Testes.Negocio.Financeiro
         public void RemoverTransacaoRecalculaTotaisCorretamente()
         {
             // Arrange
-            var conta = CriarContaValida();
+            var conta = CriarContaValida(valor: 1000.00m); // não quita: 150+50 + 300+100 = 600 abatidos
             var contaBancaria = CriarContaBancariaValida(evento: conta.Evento);
 
             conta.AdicionarTransacao(contaBancaria, DateTime.Now, new ValorMonetario(150.00m), desconto: new ValorMonetario(50.00m));

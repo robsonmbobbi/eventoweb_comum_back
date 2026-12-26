@@ -33,6 +33,7 @@ namespace EventoWeb.Comum.Infraestrutura.Mapeamentos.Financeiro
             {
                 m.Column("id_conta_bancaria");
                 m.NotNullable(true);
+                m.Access(Accessor.NoSetter);
             });
 
             this.Component(x => x.TokenAcesso, c =>
